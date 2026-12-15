@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<title>Arkanoid Retro</title>
+<meta name="claude:search" content="Retro Arkanoid-leikur (brick breaker) sem spilast með mús, snertingu eða örvatökkum. Kúla brýtur múrsteina, power-up hylki (leysibyssa, fjölbolti) detta niður og borðin þyngjast. Pixlað arcade-útlit með skanlínum, svipað og klassíski spilakassaleikurinn frá 1986.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#07061a;--ink:#ffe9a8;--frame:#3b3bd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#07061a;--ink:#ffe9a8;--frame:#3b3bd6}}
+:root[data-theme="dark"]{--bg:#07061a;--ink:#ffe9a8;--frame:#3b3bd6}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Press Start 2P",ui-monospace,Menlo,Consolas,monospace;overflow:hidden;touch-action:none}
+body{display:flex;align-items:center;justify-content:center}
+#wrap{position:relative;border:4px solid var(--frame);box-shadow:0 0 0 4px #0a0a40,0 0 30px #3b3bd688;height:min(calc(100vh - 24px),calc((100vw - 16px)*4/3));aspect-ratio:3/4}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background:#000}
+#wrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+#pb{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:15%;height:4.6%;min-height:22px;background:rgba(59,59,214,.3);border:2px solid var(--frame);color:var(--ink);font-family:inherit;font-size:9px;border-radius:6px;cursor:pointer;padding:0;z-index:2}
+#nm{display:none;position:absolute;inset:0;z-index:3;background:rgba(0,0,10,.88);flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:10px;text-align:center}
+#nm input{font-family:inherit;font-size:16px;text-transform:uppercase;text-align:center;width:60%;padding:8px;background:#000;color:var(--ink);border:2px solid var(--frame)}
+#nm button{font-family:inherit;font-size:10px;padding:8px 14px;background:rgba(59,59,214,.4);color:var(--ink);border:2px solid var(--frame);border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="360" height="480"></canvas><div id="nm"><div>NÝTT TOPPSKOR!</div><input id="nmIn" maxlength="10" placeholder="NAFN" autocomplete="off"><div><button id="nmB">VISTA</button> <button id="nmS">SLEPPA</button></div></div><button id="pb" aria-label="Pása">II</button></div>
+<script>
+// ===== FIREBASE: límdu config-ið þitt hér =====
+const FIREBASE_CONFIG={apiKey:"https://atlanoid-hiscore-default-rtdb.europe-west1.firebasedatabase.app/",authDomain:"",projectId:"",appId:""};
+let db=null,lb=[],pending=null;
+try{if(FIREBASE_CONFIG.apiKey&&window.firebase){firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}}catch(e){db=null}
+async function loadTop(){if(!db)return;try{const q=await db.collection("arkanoid_scores").orderBy("score","desc").limit(10).get();lb=q.docs.map(d=>d.data())}catch(e){}}
+const HI=()=>Math.max(hi,lb[0]?lb[0].score:0);
+const nm=document.getElementById("nm"),nmIn=document.getElementById("nmIn");
+function askName(){pending={score:score,level:lvl};try{nmIn.value=localStorage.getItem("ark_name")||""}catch(e){}nm.style.display="flex";setTimeout(()=>nmIn.focus(),50)}
+function submitScore(){
+  const n=(nmIn.value.trim()||"???").slice(0,10),p=pending;nm.style.display="none";pending=null;if(!p||!db)return;
+  try{localStorage.setItem("ark_name",n)}catch(e){}
+  db.collection("arkanoid_scores").add({name:n,score:p.score,level:p.level,ts:firebase.firestore.FieldValue.serverTimestamp()}).then(loadTop).catch(()=>{});
+}
+document.getElementById("nmB").addEventListener("click",submitScore);
+document.getElementById("nmS").addEventListener("click",()=>{nm.style.display="none";pending=null});
+nmIn.addEventListener("keydown",e=>{if(e.key=="Enter")submitScore()});
+const cv=document.getElementById("c"),g=cv.getContext("2d");
+const W=360,H=480,COLS=10,BW=32,BH=13,OX=20,OY=56;
+const PAL=["#c8c8d8","#e8402a","#f0d020","#2a6af0","#e060c0","#30c850","#f08020"];
+let AC=null;
+function beep(f,d,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=t||"square";o.frequency.value=f;v.gain.value=.05;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+let hi=0;try{hi=+localStorage.getItem("ark_hi")||0}catch(e){}
+let paused=false,S="title",lvl=1,score=0,lives=3,bricks=[],P=null,balls=[],caps=[],shots=[],wide=0,slow=0,gun=0,cd=0,keys={};
+function build(l){
+  bricks=[];const k=(l-1)%6,rows=Math.min(10,7+(l/10|0)),yo=Math.min(60,(l/2|0));
+  for(let r=0;r<rows;r++)for(let c=0;c<COLS;c++){
+    if(k==1&&(r+c)%2)continue;
+    if(k==2&&(c<r/1.5||c>COLS-1-r/1.5))continue;
+    if(k==3&&r%3==2)continue;
+    if(k==4&&Math.abs(c-4.5)+Math.abs(r-rows/2+.5)>5.5)continue;
+    if(k==5&&c%3==1&&r>1)continue;
+    const hp=1+(l/15|0)+(r==0?1:0)+(l>=5&&r==1?1:0)+(l>=10&&r%3==0?1:0);
+    bricks.push({x:OX+c*BW,y:OY+yo+r*BH,hp:Math.min(hp,6),col:PAL[r%7]});
+  }
+  if(l>=10){let n=Math.min(14,l/7|0),t=0;
+    while(n>0&&t++<300){const r=2+(Math.random()*(rows-3)|0),c=Math.random()*COLS|0;
+      const b=bricks.find(b=>b.x==OX+c*BW&&b.y==OY+yo+r*BH);if(b&&!b.u){b.u=1;b.hp=99;n--}}}
+}
+function newBall(){balls=[{x:P.x,y:P.y-8,vx:0,vy:0,on:true}]}
+function start(){lvl=1;score=0;lives=3;wide=0;slow=0;gun=0;caps=[];shots=[];P={x:W/2,y:H-30,w:56,h:10};build(1);newBall();S="serve"}
+function launch(){
+  if(paused){togglePause();return}
+  if(S=="serve"){const B=balls[0];B.on=false;const sp=spd();B.vx=sp*.35;B.vy=-sp*.94;S="play";beep(440,.08)}
+  else if(S=="title"||S=="over"||S=="win")start();
+}
+function spd(){return(2.8+3.4*(1-Math.exp(-(Math.min(lvl,100)-1)/40)))*(slow>0?.7:1)}
+function setX(cx){if(!P||paused)return;const r=cv.getBoundingClientRect();P.x=Math.max(P.w/2,Math.min(W-P.w/2,(cx-r.left)/r.width*W))}
+cv.addEventListener("pointermove",e=>setX(e.clientX));
+cv.addEventListener("pointerdown",e=>{e.preventDefault();setX(e.clientX);launch()});
+addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;keys[e.key]=1;if(e.key=="p"||e.key=="P"||e.key=="Escape"){togglePause();e.preventDefault();return}if(e.key==" "||e.key=="Enter"){launch();e.preventDefault()}});
+addEventListener("keyup",e=>{keys[e.key]=0});
+function togglePause(){if(S=="play"||S=="serve"||paused)paused=!paused;document.getElementById("pb").textContent=paused?"▶":"II"}
+document.getElementById("pb").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();togglePause()});
+addEventListener("blur",()=>{if(S=="play"&&!paused)togglePause()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&S=="play"&&!paused)togglePause()});
+function hi_(){if(score>hi){hi=score;try{localStorage.setItem("ark_hi",hi)}catch(e){}}
+  if(db&&score>0&&(lb.length<10||score>lb[lb.length-1].score))askName()}
+function hit(b){
+  if(b.u){beep(150,.04);return}
+  if(--b.hp<=0){bricks.splice(bricks.indexOf(b),1);score+=50+lvl;beep(660,.06);
+    if(Math.random()<Math.max(.1,.22-lvl*.0012)){const T="EESSLGGMM";caps.push({x:b.x+BW/2,y:b.y,t:T[Math.random()*T.length|0]})}}
+  else{score+=10;beep(300,.05)}
+}
+function over(B,b){return B.x+4>b.x&&B.x-4<b.x+BW-1&&B.y+4>b.y&&B.y-4<b.y+BH-1}
+function moveBall(B){
+  for(let i=0;i<2;i++){
+    B.x+=B.vx/2;
+    if(B.x<4){B.x=4;B.vx=Math.abs(B.vx);beep(200,.03)}
+    if(B.x>W-4){B.x=W-4;B.vx=-Math.abs(B.vx);beep(200,.03)}
+    for(const b of bricks)if(over(B,b)){B.vx=-B.vx;B.x+=B.vx/2;hit(b);break}
+    B.y+=B.vy/2;
+    if(B.y<4){B.y=4;B.vy=Math.abs(B.vy);beep(200,.03)}
+    for(const b of bricks)if(over(B,b)){B.vy=-B.vy;B.y+=B.vy/2;hit(b);break}
+    if(B.vy>0&&B.y+4>=P.y&&B.y<P.y+P.h&&Math.abs(B.x-P.x)<P.w/2+4){
+      const rel=Math.max(-1,Math.min(1,(B.x-P.x)/(P.w/2))),a=rel*1.05,sp=spd();
+      B.vx=sp*Math.sin(a);B.vy=-sp*Math.cos(a);B.y=P.y-4;beep(330,.05);
+    }
+  }
+  const s=spd(),m=Math.hypot(B.vx,B.vy);if(m){B.vx*=s/m;B.vy*=s/m}
+}
+function multi(){
+  const add=[];
+  for(const B of balls)for(const a of[.5,-.5]){if(balls.length+add.length>=6)break;
+    const c=Math.cos(a),s=Math.sin(a);add.push({x:B.x,y:B.y,vx:B.vx*c-B.vy*s,vy:B.vx*s+B.vy*c,on:false})}
+  balls=balls.concat(add);
+}
+function step(){
+  if(paused)return;
+  if(!P)return;
+  const mv=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
+  if(mv)P.x=Math.max(P.w/2,Math.min(W-P.w/2,P.x+mv*6));
+  const bw=Math.max(30,56-lvl*.3),tw=wide>0?bw*1.5:bw;P.w+=(tw-P.w)*.2;if(wide>0)wide--;if(slow>0)slow--;
+  if(S=="serve"){balls[0].x=P.x;balls[0].y=P.y-8;return}
+  if(S!="play")return;
+  if(gun>0){gun--;if(--cd<=0){cd=14;shots.push({x:P.x-P.w/2+4,y:P.y},{x:P.x+P.w/2-4,y:P.y});beep(1300,.04,"sawtooth")}}
+  balls.forEach(moveBall);
+  for(const t of shots){t.y-=7;for(const b of bricks)if(t.x>b.x&&t.x<b.x+BW&&t.y<b.y+BH&&t.y>b.y){hit(b);t.dead=1;break}if(t.y<0)t.dead=1}
+  shots=shots.filter(t=>!t.dead);
+  for(const c of caps){c.y+=1.6;
+    if(c.y>P.y-4&&c.y<P.y+P.h+8&&Math.abs(c.x-P.x)<P.w/2+8){c.dead=1;beep(880,.15,"triangle");score+=100;
+      if(c.t=="E")wide=900;else if(c.t=="S")slow=900;else if(c.t=="L")lives=Math.min(lives+1,6);else if(c.t=="G"){gun=900;cd=0}else multi()}
+    else if(c.y>H)c.dead=1}
+  caps=caps.filter(c=>!c.dead);
+  balls=balls.filter(b=>b.y<=H+8);
+  if(!balls.length){lives--;beep(110,.4,"sawtooth");caps=[];shots=[];gun=0;
+    if(lives<=0){S="over";hi_()}else{newBall();S="serve"}}
+  else if(!bricks.some(b=>!b.u)){lvl++;caps=[];shots=[];
+    if(lvl>100){S="win";hi_()}else{build(lvl);newBall();S="serve";beep(990,.3,"triangle")}}
+}
+function txt(t,x,y,sz,col,al){g.font=sz+"px 'Press Start 2P',monospace";g.textAlign=al||"center";g.fillStyle=col||"#ffe9a8";g.fillText(t,x,y)}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const SPR={};
+function spr(b){
+  const key=b.col+(b.u?"u":b.hp>=3?"g":b.hp==2?"s":"n");if(SPR[key])return SPR[key];
+  const cv2=document.createElement("canvas");cv2.width=BW;cv2.height=BH;const x=cv2.getContext("2d");
+  rr(x,0,0,BW-1,BH-1,3);x.fillStyle=b.u?"#8a6a10":b.col;x.fill();x.save();x.clip();
+  const lg=x.createLinearGradient(0,0,0,BH-1);lg.addColorStop(0,"rgba(255,255,255,.75)");lg.addColorStop(.45,"rgba(255,255,255,.12)");lg.addColorStop(.5,"rgba(0,0,0,.05)");lg.addColorStop(1,"rgba(0,0,0,.45)");
+  x.fillStyle=lg;x.fillRect(0,0,BW,BH);
+  x.fillStyle="rgba(255,255,255,.28)";x.beginPath();x.moveTo(BW*.55,0);x.lineTo(BW*.75,0);x.lineTo(BW*.5,BH);x.lineTo(BW*.3,BH);x.fill();
+  x.restore();
+  x.fillStyle="rgba(255,255,255,.7)";rr(x,2,1,BW-6,3,1.5);x.fill();
+  if(b.u||b.hp>=2){x.lineWidth=1.5;x.strokeStyle=b.u?"#ffe070":b.hp>=3?"#f0c040":"#eef";rr(x,.8,.8,BW-2.6,BH-2.6,3);x.stroke()}
+  if(b.u){x.fillStyle="#fff2b0";[5,BW/2-.5,BW-7].forEach(px=>x.fillRect(px,BH/2-1,2,2))}
+  return SPR[key]=cv2;
+}
+function drawPaddle(){
+  const x0=P.x-P.w/2,y=P.y,w=P.w,h=P.h;
+  g.save();rr(g,x0,y,w,h,h/2);g.clip();
+  let lg=g.createLinearGradient(0,y,0,y+h);lg.addColorStop(0,"#ffffff");lg.addColorStop(.45,"#b8bcd4");lg.addColorStop(1,"#555a78");
+  g.fillStyle=lg;g.fillRect(x0,y,w,h);
+  lg=g.createLinearGradient(0,y,0,y+h);lg.addColorStop(0,"#ff9a80");lg.addColorStop(.5,"#e8402a");lg.addColorStop(1,"#7a1408");
+  g.fillStyle=lg;g.fillRect(x0,y,11,h);g.fillRect(x0+w-11,y,11,h);
+  g.restore();
+  g.fillStyle="rgba(255,255,255,.75)";rr(g,x0+6,y+1,w-12,2.5,1.2);g.fill();
+}
+const CC={E:"#3070f0",S:"#f09020",L:"#30c850",G:"#e8402a",M:"#b050e0"};
+function draw(){
+  g.fillStyle="#05051c";g.fillRect(0,0,W,H);
+  for(let i=0;i<40;i++){g.fillStyle="#1a1a50";g.fillRect((i*97)%W,(i*53)%H,1,1)}
+  txt("SCORE",10,14,8,"#f05050","left");txt(String(score).padStart(6,"0"),10,28,8,"#fff","left");
+  txt("HI",W/2,14,8,"#f05050");txt(String(HI()).padStart(6,"0"),W/2,28,8,"#fff");
+  txt("BORÐ "+lvl,W-10,14,8,"#50d0f0","right");txt("♥".repeat(Math.max(lives,0)),W-10,28,8,"#f05050","right");
+  if(!P){txt("ARKANOID",W/2,170,26,"#f0d020");txt("RETRO",W/2,205,14,"#e060c0");txt("Smelltu eða ýttu á bil",W/2,300,9);txt("Mús / snerting / ← →",W/2,325,8,"#50d0f0");if(lb.length)drawBoard(350,5,14);else txt("Hæsta: "+HI(),W/2,380,8,"#fff");return}
+  for(const b of bricks)g.drawImage(spr(b),b.x,b.y);
+  for(const c of caps){g.fillStyle=CC[c.t];g.fillRect(c.x-8,c.y-4,16,9);g.fillStyle="#fff";g.fillRect(c.x-8,c.y-4,16,1);txt(c.t,c.x,c.y+4,7,"#fff")}
+  g.fillStyle="#ff6040";for(const t of shots)g.fillRect(t.x-1,t.y-6,2,8);
+  drawPaddle();
+  if(gun>0){g.fillStyle="#aaa";g.fillRect(P.x-P.w/2+3,P.y-4,3,4);g.fillRect(P.x+P.w/2-6,P.y-4,3,4)}
+  for(const B of balls){{const rg=g.createRadialGradient(B.x-1.5,B.y-1.5,.5,B.x,B.y,4.5);rg.addColorStop(0,"#fff");rg.addColorStop(.5,"#bfe0ff");rg.addColorStop(1,"#4a78c0");g.fillStyle=rg;g.beginPath();g.arc(B.x,B.y,4.2,0,7);g.fill()}}
+  if(S=="serve")txt("TILBÚINN?",W/2,H/2+60,10,"#f0d020");
+  if(S=="over"){txt("LEIK LOKIÐ",W/2,H/2,16,"#f05050");txt("Smelltu til að byrja aftur",W/2,H/2+30,8);drawBoard(300,10,13)}
+  if(S=="win"){txt("ÞÚ VANNST!",W/2,H/2,16,"#30c850");txt("Stig: "+score,W/2,H/2+30,9)}
+}
+function drawBoard(y0,n,st){if(!lb.length)return;txt("TOPP "+n,W/2,y0,8,"#f0d020");lb.slice(0,n).forEach((t,i)=>{const y=y0+(i+1)*st;txt((i+1)+". "+t.name,50,y,7,"#fff","left");txt(String(t.score),W-50,y,7,"#50d0f0","right")})}
+loadTop();
+function loop(){step();draw();if(paused){g.fillStyle="rgba(0,0,10,.6)";g.fillRect(0,0,W,H);txt("PÁSA",W/2,H/2,22,"#f0d020");txt("Smelltu, P eða bil til að halda áfram",W/2,H/2+34,7)}requestAnimationFrame(loop)}
+loop();
+</script>
+</body>
+</html>
