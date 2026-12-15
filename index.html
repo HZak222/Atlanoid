@@ -2,12 +2,12 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
-<title>Arkanoid Retro</title>
+<title>Múrbrot Retro</title>
 <meta name="claude:search" content="Retro Arkanoid-leikur (brick breaker) sem spilast með mús, snertingu eða örvatökkum. Kúla brýtur múrsteina, power-up hylki (leysibyssa, fjölbolti) detta niður og borðin þyngjast. Pixlað arcade-útlit með skanlínum, svipað og klassíski spilakassaleikurinn frá 1986.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 :root{--bg:#07061a;--ink:#ffe9a8;--frame:#3b3bd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#07061a;--ink:#ffe9a8;--frame:#3b3bd6}}
@@ -27,17 +27,17 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 <div id="wrap"><canvas id="c" width="360" height="480"></canvas><div id="nm"><div>NÝTT TOPPSKOR!</div><input id="nmIn" maxlength="10" placeholder="NAFN" autocomplete="off"><div><button id="nmB">VISTA</button> <button id="nmS">SLEPPA</button></div></div><button id="pb" aria-label="Pása">II</button></div>
 <script>
 // ===== FIREBASE: límdu config-ið þitt hér =====
-const FIREBASE_CONFIG={apiKey:"https://atlanoid-hiscore-default-rtdb.europe-west1.firebasedatabase.app/",authDomain:"",projectId:"",appId:""};
+const FIREBASE_CONFIG={apiKey:"AIzaSyC9Ywl1I0NjWd-FPK71Jn0_q7UlS1G3BlU",authDomain:"atlanoid-hiscore.firebaseapp.com",databaseURL:"https://atlanoid-hiscore-default-rtdb.europe-west1.firebasedatabase.app",projectId:"atlanoid-hiscore",appId:"1:264955174714:web:9c32ee7737168ed6727a03"};
 let db=null,lb=[],pending=null;
-try{if(FIREBASE_CONFIG.apiKey&&window.firebase){firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}}catch(e){db=null}
-async function loadTop(){if(!db)return;try{const q=await db.collection("arkanoid_scores").orderBy("score","desc").limit(10).get();lb=q.docs.map(d=>d.data())}catch(e){}}
+try{if(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.databaseURL&&window.firebase){firebase.initializeApp(FIREBASE_CONFIG);db=firebase.database()}}catch(e){db=null}
+async function loadTop(){if(!db)return;try{const q=await db.ref("arkanoid_scores").orderByChild("score").limitToLast(10).once("value");const a=[];q.forEach(c=>{a.push(c.val())});lb=a.sort((x,y)=>y.score-x.score)}catch(e){}}
 const HI=()=>Math.max(hi,lb[0]?lb[0].score:0);
 const nm=document.getElementById("nm"),nmIn=document.getElementById("nmIn");
 function askName(){pending={score:score,level:lvl};try{nmIn.value=localStorage.getItem("ark_name")||""}catch(e){}nm.style.display="flex";setTimeout(()=>nmIn.focus(),50)}
 function submitScore(){
   const n=(nmIn.value.trim()||"???").slice(0,10),p=pending;nm.style.display="none";pending=null;if(!p||!db)return;
   try{localStorage.setItem("ark_name",n)}catch(e){}
-  db.collection("arkanoid_scores").add({name:n,score:p.score,level:p.level,ts:firebase.firestore.FieldValue.serverTimestamp()}).then(loadTop).catch(()=>{});
+  db.ref("arkanoid_scores").push({name:n,score:p.score,level:p.level,ts:firebase.database.ServerValue.TIMESTAMP}).then(loadTop).catch(()=>{});
 }
 document.getElementById("nmB").addEventListener("click",submitScore);
 document.getElementById("nmS").addEventListener("click",()=>{nm.style.display="none";pending=null});
@@ -168,7 +168,7 @@ function draw(){
   txt("SCORE",10,14,8,"#f05050","left");txt(String(score).padStart(6,"0"),10,28,8,"#fff","left");
   txt("HI",W/2,14,8,"#f05050");txt(String(HI()).padStart(6,"0"),W/2,28,8,"#fff");
   txt("BORÐ "+lvl,W-10,14,8,"#50d0f0","right");txt("♥".repeat(Math.max(lives,0)),W-10,28,8,"#f05050","right");
-  if(!P){txt("ARKANOID",W/2,170,26,"#f0d020");txt("RETRO",W/2,205,14,"#e060c0");txt("Smelltu eða ýttu á bil",W/2,300,9);txt("Mús / snerting / ← →",W/2,325,8,"#50d0f0");if(lb.length)drawBoard(350,5,14);else txt("Hæsta: "+HI(),W/2,380,8,"#fff");return}
+  if(!P){txt("MÚRBROT",W/2,170,26,"#f0d020");txt("RETRO",W/2,205,14,"#e060c0");txt("Smelltu eða ýttu á bil",W/2,300,9);txt("Mús / snerting / ← →",W/2,325,8,"#50d0f0");if(lb.length)drawBoard(350,5,14);else txt("Hæsta: "+HI(),W/2,380,8,"#fff");return}
   for(const b of bricks)g.drawImage(spr(b),b.x,b.y);
   for(const c of caps){g.fillStyle=CC[c.t];g.fillRect(c.x-8,c.y-4,16,9);g.fillStyle="#fff";g.fillRect(c.x-8,c.y-4,16,1);txt(c.t,c.x,c.y+4,7,"#fff")}
   g.fillStyle="#ff6040";for(const t of shots)g.fillRect(t.x-1,t.y-6,2,8);
