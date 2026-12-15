@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Múrbrot Retro</title>
-<meta name="claude:search" content="Retro múrsteinaleikur (brick breaker) með forsíðu og topp 10 stigatöflu, 100 borðum sem þyngjast og power-up hylkjum: stækkun, leysir, fjölbolti, Hold og eldbolti. Spilast með mús, snertingu eða örvatökkum, glansandi pixla-arcade útlit. Hægt að setja upp sem app. Merki leiksins er glansandi AMJ-hylki.">
+<meta name="claude:search" content="Retro múrsteinaleikur (brick breaker) með forsíðu og topp 10 stigatöflu, 100 borðum sem þyngjast og power-up hylkjum: stækkun, leysir, fjölbolti, Hold og eldbolti. Spilast með mús, snertingu eða örvatökkum, glansandi pixla-arcade útlit. Hægt að setja upp sem app. Merki leiksins er glansandi neongrænt AMJ-hylki með bláum stöfum. Rauðeygður trjáfroskur hoppar yfir í hverju borði og étur eina röð af kubbum; á borði 5, 10, 15 og svo framvegis birtist ?-hylki sem kallar á stærri og hægari frosk sem étur þrjár raðir. Froskarnir gleypa boltann ef hann snertir þá.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07061a"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@ canvas{width:100%;height:100%;display:block;background:#000}
 #nm input{user-select:text;-webkit-user-select:text}
 #home{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;text-align:center;padding:calc(var(--u,1px)*20) calc(var(--u,1px)*22) calc(var(--u,1px)*12);gap:calc(var(--u,1px)*8);background:radial-gradient(ellipse at 50% 0%,#2a2a8a,#07061a 65%)}
 #home h1{margin:0;font-weight:normal;font-size:calc(var(--u,1px)*28);color:#f0d020;text-shadow:0 calc(var(--u,1px)*3) 0 #a02010,0 0 calc(var(--u,1px)*16) #f0a020aa}
-#logo{position:relative;overflow:hidden;margin-top:calc(var(--u,1px)*6);font-size:calc(var(--u,1px)*30);padding:calc(var(--u,1px)*10) calc(var(--u,1px)*30);border-radius:999px;color:#fff;letter-spacing:.08em;text-shadow:0 calc(var(--u,1px)*2) 0 rgba(0,0,0,.45);background:linear-gradient(180deg,rgba(255,255,255,.8) 0,rgba(255,255,255,.1) 50%,rgba(0,0,0,.5) 100%),#e8402a;border:calc(var(--u,1px)*2) solid rgba(255,255,255,.65);box-shadow:0 0 calc(var(--u,1px)*24) #e8402a,0 0 calc(var(--u,1px)*50) #e8402a66}
+#logo{position:relative;overflow:hidden;margin-top:calc(var(--u,1px)*6);font-size:calc(var(--u,1px)*30);padding:calc(var(--u,1px)*10) calc(var(--u,1px)*30);border-radius:999px;color:#1740ff;letter-spacing:.08em;text-shadow:0 calc(var(--u,1px)*2) 0 rgba(0,30,120,.3);background:linear-gradient(180deg,rgba(255,255,255,.8) 0,rgba(255,255,255,.1) 50%,rgba(0,60,0,.3) 100%),#39ff14;border:calc(var(--u,1px)*2) solid rgba(255,255,255,.65);box-shadow:0 0 calc(var(--u,1px)*24) #39ff14,0 0 calc(var(--u,1px)*50) #39ff1488}
 #logo span{position:relative}
 #logo::before{content:"";position:absolute;left:9%;right:9%;top:7%;height:20%;border-radius:999px;background:rgba(255,255,255,.65)}
 #logo::after{content:"";position:absolute;top:0;bottom:0;width:20%;left:-30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:sh 3.2s infinite}
@@ -46,7 +46,7 @@ canvas{width:100%;height:100%;display:block;background:#000}
 </style>
 </head>
 <body>
-<div id="wrap"><canvas id="c" width="1080" height="1440"></canvas><div id="nm"><div>NÝTT TOPPSKOR!</div><input id="nmIn" maxlength="10" placeholder="NAFN" autocomplete="off"><div><button id="nmB">VISTA</button> <button id="nmS">SLEPPA</button></div></div><div id="home"><div id="logo"><span>AMJ</span></div><h2>MÚRBROT RETRO</h2><div id="tbl"></div><button id="playB">SPILA</button><button id="instB">SETJA UPP APPIÐ</button><div id="iosH">iPhone: Deila → Bæta á heimaskjá</div><div id="lg">E stækkar · S hægir · L líf · G leysir<br>M fjölbolti · H grípur · F eldbolti<br>Mús / snerting / ← → · P = pása</div></div><button id="pb" aria-label="Pása">II</button></div>
+<div id="wrap"><canvas id="c" width="1080" height="1440"></canvas><div id="nm"><div>NÝTT TOPPSKOR!</div><input id="nmIn" maxlength="10" placeholder="NAFN" autocomplete="off"><div><button id="nmB">VISTA</button> <button id="nmS">SLEPPA</button></div></div><div id="home"><div id="logo"><span>AMJ</span></div><h2>MÚRBROT RETRO</h2><div id="tbl"></div><button id="playB">SPILA</button><button id="instB">SETJA UPP APPIÐ</button><div id="iosH">iPhone: Deila → Bæta á heimaskjá</div><div id="lg">E stækkar · S hægir · L líf · G leysir<br>M fjölbolti · H grípur · F eldbolti<br>Froskur étur línu og bolta<br>Mús / snerting / ← → · P = pása</div></div><button id="pb" aria-label="Pása">II</button></div>
 <script>
 // Firebase stillingar koma úr firebase-config.js (sér skrá)
 const FBC=window.FIREBASE_CONFIG||{};
@@ -82,8 +82,8 @@ const PAL=["#c8c8d8","#e8402a","#f0d020","#2a6af0","#e060c0","#30c850","#f08020"
 let AC=null;
 function beep(f,d,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=t||"square";o.frequency.value=f;v.gain.value=.05;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 let hi=0;try{hi=+localStorage.getItem("ark_hi")||0}catch(e){}
-let tick=0,fire=0,fx=[],hold=0,paused=false,S="title",lvl=1,score=0,lives=3,bricks=[],P=null,balls=[],caps=[],shots=[],wide=0,slow=0,gun=0,cd=0,keys={};
-function build(l){
+let bonusT=-1,capT=-1,chomp=[],tick=0,fire=0,fx=[],hold=0,paused=false,S="title",lvl=1,score=0,lives=3,bricks=[],P=null,balls=[],caps=[],shots=[],wide=0,slow=0,gun=0,cd=0,keys={};
+function build(l){bonusT=300+(Math.random()*600|0);capT=l%5==0?240+(Math.random()*600|0):-1;chomp=[];
   bricks=[];const k=(l-1)%6,rows=Math.min(10,7+(l/10|0)),yo=Math.min(60,(l/2|0));
   for(let r=0;r<rows;r++)for(let c=0;c<COLS;c++){
     if(k==1&&(r+c)%2)continue;
@@ -161,21 +161,62 @@ function step(){
   if(S!="play")return;
   if(gun>0){gun--;if(--cd<=0){cd=14;shots.push({x:P.x-P.w/2+4,y:P.y},{x:P.x+P.w/2-4,y:P.y});beep(1300,.04,"sawtooth")}}
   balls.forEach(moveBall);if(fire>0)for(const B of balls)fx.push({x:B.x,y:B.y,vx:(Math.random()-.5)*.8,vy:Math.random()*.8,l:14,col:Math.random()<.5?"#ff7a18":"#ffd23a"});
+  chompStep();
   for(const t of shots){t.y-=7;for(const b of bricks)if(t.x>b.x&&t.x<b.x+BW&&t.y<b.y+BH&&t.y>b.y){hit(b);t.dead=1;break}if(t.y<0)t.dead=1}
   shots=shots.filter(t=>!t.dead);
   for(const c of caps){c.vy=Math.min(1.9,(c.vy||.5)+.035);c.y+=c.vy;
     if(c.y>P.y-4&&c.y<P.y+P.h+8&&Math.abs(c.x-P.x)<P.w/2+12){c.dead=1;beep(880,.15,"triangle");score+=100;
-      if(c.t=="E")wide=900;else if(c.t=="S")slow=900;else if(c.t=="L")lives=Math.min(lives+1,6);else if(c.t=="G"){gun=900;cd=0}else if(c.t=="H"){hold=1200}else if(c.t=="F"){fire=900}else multi()}
+      if(c.t=="E")wide=900;else if(c.t=="S")slow=900;else if(c.t=="L")lives=Math.min(lives+1,6);else if(c.t=="G"){gun=900;cd=0}else if(c.t=="H"){hold=1200}else if(c.t=="F"){fire=900}else if(c.t=="?"){spawnChomp()}else multi()}
     else if(c.y>H)c.dead=1}
   caps=caps.filter(c=>!c.dead);
   balls=balls.filter(b=>b.y<=H+8);
-  if(!balls.length){lives--;beep(110,.4,"sawtooth");caps=[];shots=[];gun=0;hold=0;fire=0;
+  if(!balls.length){lives--;beep(110,.4,"sawtooth");caps=[];shots=[];gun=0;hold=0;fire=0;chomp=[];
     if(lives<=0){S="over";hi_()}else{newBall();S="serve"}}
   else if(!bricks.some(b=>!b.u)){lvl++;caps=[];shots=[];
     if(lvl>100){S="win";hi_()}else{build(lvl);newBall();S="serve";beep(990,.3,"triangle")}}
 }
 function txt(t,x,y,sz,col,al){g.font=sz+"px 'Press Start 2P',monospace";g.textAlign=al||"center";g.fillStyle=col||"#ffe9a8";g.fillText(t,x,y)}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function spawnChomp(n){
+  n=n||3;if(!bricks.length)return;const R=n==3?1.5*BH:9,d=Math.random()<.5?1:-1;let y0;
+  if(n==3){const ys=bricks.map(b=>b.y),mn=Math.min(...ys),nr=Math.round((Math.max(...ys)-mn)/BH)+1;y0=mn+(Math.random()*Math.max(1,nr-2)|0)*BH+R}
+  else y0=bricks[Math.random()*bricks.length|0].y+BH/2;
+  chomp.push({n:n,R:R,y0:y0,hy:0,x:d>0?-R:W+R,d:d,t:0,a:0,cyc:n==3?64:36,air:n==3?36:20,v:n==3?1.24:1.65});beep(200,.3,"sawtooth");
+}
+function chompStep(){
+  if(bonusT>0&&--bonusT==0)spawnChomp(1);
+  if(capT>0&&--capT==0)caps.push({x:24+Math.random()*(W-48),y:-6,t:"?"});
+  for(const c of chomp){
+    const R=c.R,eh=c.n*BH/2;c.t=(c.t+1)%c.cyc;c.a+=.25;const air=c.t<c.air,u=c.t/c.air;
+    if(c.t==0)beep(c.n==3?220:320,.08,"sine");if(c.t==c.air)beep(110,.06,"triangle");
+    c.hy=air?-4*R*.9*u*(1-u):0;if(air)c.x+=c.d*c.v;
+    for(const b of bricks.slice())if(b.x+BW>c.x-R&&b.x<c.x+R&&b.y+BH>c.y0-eh&&b.y<c.y0+eh){
+      bricks.splice(bricks.indexOf(b),1);score+=30;beep(520,.04,"triangle");
+      for(let i=0;i<6;i++)fx.push({x:b.x+BW/2,y:b.y+BH/2,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,l:24,col:b.col})}
+    balls=balls.filter(B=>{if(Math.hypot(B.x-c.x,B.y-(c.y0+c.hy))<R+3){beep(120,.25,"sawtooth");for(let i=0;i<10;i++)fx.push({x:B.x,y:B.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,l:20,col:"#fff"});return false}return true});
+    if((c.d>0&&c.x>W+R+4)||(c.d<0&&c.x<-R-4))c.gone=1;
+  }
+  chomp=chomp.filter(c=>!c.gone);
+}
+function drawChomp(c){
+  const R=c.R,o=(Math.sin(c.a)+1)/2,sq=c.t<c.air?-.07:.12*Math.sin((c.t-c.air)/(c.cyc-c.air)*Math.PI);
+  g.save();g.translate(c.x,c.y0+c.hy);if(c.d<0)g.scale(-1,1);g.translate(0,R*.9);g.scale(1+sq,1-sq);g.translate(0,-R*.9);
+  g.fillStyle="#ff8a1a";for(const fx_ of[-.55,.55]){g.beginPath();g.ellipse(R*fx_,R*.92,R*.32,R*.13,0,0,7);g.fill()}
+  g.shadowColor="#6be04a";g.shadowBlur=12*SC;
+  const rg=g.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R*1.05);rg.addColorStop(0,"#d4ff9a");rg.addColorStop(.45,"#5fcf3a");rg.addColorStop(1,"#12601c");
+  g.fillStyle=rg;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.shadowBlur=0;
+  g.fillStyle="rgba(60,120,255,.85)";g.beginPath();g.ellipse(-R*.6,R*.2,R*.1,R*.32,.3,0,7);g.fill();
+  g.fillStyle="rgba(255,255,220,.5)";g.beginPath();g.ellipse(R*.1,R*.66,R*.5,R*.22,0,0,7);g.fill();
+  const mh=R*(.06+.3*o);g.fillStyle="#3a0a12";g.beginPath();g.ellipse(R*.5,R*.28,R*.5,mh,.1,0,7);g.fill();
+  if(o>.6){g.fillStyle="#ff6a8a";g.beginPath();g.ellipse(R*.6,R*.32,R*.26,mh*.5,0,0,7);g.fill()}
+  for(const e of[[-.28,-.8],[.32,-.84]]){const ex=R*e[0],ey=R*e[1];
+    const eg=g.createRadialGradient(ex-R*.08,ey-R*.1,R*.02,ex,ey,R*.3);eg.addColorStop(0,"#ff8a7a");eg.addColorStop(.6,"#e01818");eg.addColorStop(1,"#7a0808");
+    g.fillStyle=eg;g.beginPath();g.arc(ex,ey,R*.3,0,7);g.fill();
+    g.fillStyle="#100";g.beginPath();g.ellipse(ex+R*.03,ey,R*.07,R*.2,0,0,7);g.fill();
+    g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.arc(ex-R*.1,ey-R*.12,R*.06,0,7);g.fill()}
+  g.fillStyle="rgba(255,255,255,.4)";g.beginPath();g.ellipse(-R*.4,-R*.3,R*.28,R*.1,-.5,0,7);g.fill();
+  g.restore();
+}
 const CSPR={};
 function cspr(t){if(CSPR[t])return CSPR[t];const k=document.createElement("canvas");k.width=24*SC;k.height=12*SC;const x=k.getContext("2d");x.scale(SC,SC);
   rr(x,.5,.5,23,11,5.5);x.fillStyle=CC[t];x.fill();x.save();x.clip();
@@ -208,7 +249,7 @@ function drawPaddle(){
   g.restore();
   g.fillStyle="rgba(255,255,255,.75)";rr(g,x0+6,y+1,w-12,2.5,1.2);g.fill();if(hold>0){g.fillStyle="#20e0f0";rr(g,x0+4,y-3,w-8,2,1);g.fill()}
 }
-const CC={F:"#ff6a10",H:"#20b0c0",E:"#3070f0",S:"#f09020",L:"#30c850",G:"#e8402a",M:"#b050e0"};
+const CC={"?":"#ff3d9a",F:"#ff6a10",H:"#20b0c0",E:"#3070f0",S:"#f09020",L:"#30c850",G:"#e8402a",M:"#b050e0"};
 function draw(){g.setTransform(SC,0,0,SC,0,0);tick++;
   g.fillStyle="#05051c";g.fillRect(0,0,W,H);
   for(let i=0;i<40;i++){g.fillStyle="#1a1a50";g.fillRect((i*97)%W,(i*53)%H,1,1)}
@@ -216,7 +257,7 @@ function draw(){g.setTransform(SC,0,0,SC,0,0);tick++;
   txt("HI",W/2,14,8,"#f05050");txt(String(HI()).padStart(6,"0"),W/2,28,8,"#fff");
   txt("BORÐ "+lvl,W-10,14,8,"#50d0f0","right");txt("♥".repeat(Math.max(lives,0)),W-10,28,8,"#f05050","right");
   if(!P){txt("MÚRBROT",W/2,170,26,"#f0d020");txt("RETRO",W/2,205,14,"#e060c0");txt("Smelltu eða ýttu á bil",W/2,300,9);txt("Mús / snerting / ← →",W/2,325,8,"#50d0f0");if(lb.length)drawBoard(350,5,14);else txt("Hæsta: "+HI(),W/2,380,8,"#fff");return}
-  for(const b of bricks)g.drawImage(spr(b),b.x,b.y,BW,BH);for(const p of fx){g.globalAlpha=p.l/24;g.fillStyle=p.col;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;
+  for(const b of bricks)g.drawImage(spr(b),b.x,b.y,BW,BH);for(const p of fx){g.globalAlpha=p.l/24;g.fillStyle=p.col;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;chomp.forEach(drawChomp);
   for(const c of caps){const x=c.x-12,y=c.y-6+Math.sin(tick*.12+c.x)*.5;g.save();g.shadowColor=CC[c.t];g.shadowBlur=10*SC;g.drawImage(cspr(c.t),x,y,24,12);g.restore();
     g.save();rr(g,x+.5,y+.5,23,11,5.5);g.clip();g.fillStyle="rgba(255,255,255,.4)";const sx=x-10+((tick*.9+c.x*2)%44);g.beginPath();g.moveTo(sx+4,y);g.lineTo(sx+9,y);g.lineTo(sx+2,y+12);g.lineTo(sx-3,y+12);g.fill();g.restore()}
   g.fillStyle="#ff6040";for(const t of shots)g.fillRect(t.x-1,t.y-6,2,8);
