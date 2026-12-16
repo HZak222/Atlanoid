@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Múrbrot Retro</title>
-<meta name="claude:search" content="Retro múrsteinaleikur (brick breaker) með forsíðu og topp 10 stigatöflu, 100 borðum sem þyngjast og power-up hylkjum: stækkun, leysir, fjölbolti, Hold og eldbolti. Spilast með mús, snertingu eða örvatökkum, glansandi pixla-arcade útlit. Hægt að setja upp sem app. Merki leiksins er glansandi neongrænt AMJ-hylki með bláum stöfum. Rauðeygður trjáfroskur hoppar yfir í hverju borði og étur eina röð af kubbum; á borði 5, 10, 15 og svo framvegis birtist ?-hylki sem kallar á stærri og hægari frosk sem étur þrjár raðir. Froskarnir gleypa boltann, nema hann sé eldbolti: þá brennur froskurinn og gefur 5000 stig (25000 fyrir stóra froskinn).">
+<meta name="claude:search" content="Retro múrsteinaleikur (brick breaker) með forsíðu og topp 10 stigatöflu, 100 borðum sem þyngjast og power-up hylkjum: stækkun, leysir, fjölbolti, Hold og eldbolti. Spilast með mús, snertingu eða örvatökkum, glansandi pixla-arcade útlit. Hægt að setja upp sem app. Merki leiksins er glansandi neongrænt AMJ-hylki með bláum stöfum. Rauðeygður trjáfroskur hoppar yfir í hverju borði og étur eina röð af kubbum; á borði 5, 10, 15 og svo framvegis birtist ?-hylki sem kallar á stærri og hægari frosk sem étur þrjár raðir. Froskarnir gleypa boltann, nema hann sé eldbolti: þá brennur froskurinn og gefur 5000 stig (25000 fyrir stóra froskinn). Tannhjól opnar stillingar þar sem hægt er að sækja nýjustu útgáfu af server, og eitt hylkið minnkar sleðann.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#07061a"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -43,10 +43,16 @@ canvas{width:100%;height:100%;display:block;background:#000}
 #instB{display:none;font-size:calc(var(--u,1px)*8);padding:calc(var(--u,1px)*7) calc(var(--u,1px)*14)}
 #iosH{display:none;font-size:calc(var(--u,1px)*6.5);color:#9aa}
 #lg{font-size:calc(var(--u,1px)*6);color:#8a8ab8;line-height:1.8}
+#gear{position:absolute;right:3%;top:7%;width:10%;height:4.6%;min-height:22px;z-index:5;background:rgba(59,59,214,.3);border:2px solid var(--frame);color:var(--ink);border-radius:6px;font-size:calc(var(--u,1px)*11);line-height:1;padding:0;cursor:pointer}
+#set{display:none;position:absolute;inset:0;z-index:6;background:rgba(0,0,10,.94);flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u,1px)*14);text-align:center;font-size:calc(var(--u,1px)*8);padding:calc(var(--u,1px)*20);box-sizing:border-box}
+#set .st{font-size:calc(var(--u,1px)*12);color:#f0d020}
+#set button{font-family:inherit;font-size:calc(var(--u,1px)*9);padding:calc(var(--u,1px)*8) calc(var(--u,1px)*16);background:rgba(59,59,214,.4);color:#fff;border:2px solid var(--frame);border-radius:8px;cursor:pointer}
+#updMsg,#ver{color:#9aa;font-size:calc(var(--u,1px)*7);line-height:1.8;min-height:1.8em}
+#cp{position:absolute;right:calc(var(--u,1px)*8);bottom:calc(var(--u,1px)*4);z-index:7;font-size:calc(var(--u,1px)*6);color:rgba(255,233,168,.6);pointer-events:none}
 </style>
 </head>
 <body>
-<div id="wrap"><canvas id="c" width="1080" height="1440"></canvas><div id="nm"><div>NÝTT TOPPSKOR!</div><input id="nmIn" maxlength="10" placeholder="NAFN" autocomplete="off"><div><button id="nmB">VISTA</button> <button id="nmS">SLEPPA</button></div></div><div id="home"><div id="logo"><span>AMJ</span></div><h2>MÚRBROT RETRO</h2><div id="tbl"></div><button id="playB">SPILA</button><button id="instB">SETJA UPP APPIÐ</button><div id="iosH">iPhone: Deila → Bæta á heimaskjá</div><div id="lg">E stækkar · S hægir · L líf · G leysir<br>M fjölbolti · H grípur · F eldbolti<br>Froskur étur línu og bolta<br>Mús / snerting / ← → · P = pása</div></div><button id="pb" aria-label="Pása">II</button></div>
+<div id="wrap"><canvas id="c" width="1080" height="1440"></canvas><div id="nm"><div>NÝTT TOPPSKOR!</div><input id="nmIn" maxlength="10" placeholder="NAFN" autocomplete="off"><div><button id="nmB">VISTA</button> <button id="nmS">SLEPPA</button></div></div><div id="home"><div id="logo"><span>AMJ</span></div><h2>MÚRBROT RETRO</h2><div id="tbl"></div><button id="playB">SPILA</button><button id="instB">SETJA UPP APPIÐ</button><div id="iosH">iPhone: Deila → Bæta á heimaskjá</div><div id="lg">E stækkar · S hægir · L líf · G leysir<br>M fjölbolti · H grípur · F eldbolti · - minnkar<br>Froskur étur línu og bolta<br>Mús / snerting / ← → · P = pása</div></div><button id="pb" aria-label="Pása">II</button><button id="gear" aria-label="Stillingar">⚙︎</button><div id="set"><div class="st">STILLINGAR</div><button id="updB">SÆKJA UPPFÆRSLU</button><div id="updMsg"></div><div id="ver"></div><button id="setX">LOKA</button></div><div id="cp">© Froggi</div></div>
 <script>
 // Firebase stillingar koma úr firebase-config.js (sér skrá)
 const FBC=window.FIREBASE_CONFIG||{};
@@ -76,13 +82,30 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;instB.style.
 addEventListener("appinstalled",()=>{instB.style.display="none"});
 instB.addEventListener("click",async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;instB.style.display="none"});
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone)document.getElementById("iosH").style.display="block";
+const BUILD="16.12.2026-b",setEl=document.getElementById("set"),updMsg=document.getElementById("updMsg");
+document.getElementById("ver").textContent="Útgáfa "+BUILD;
+function openSet(){if((S=="play"||S=="serve")&&!paused)togglePause();updMsg.textContent="";setEl.style.display="flex"}
+document.getElementById("gear").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();openSet()});
+document.getElementById("setX").addEventListener("click",()=>{setEl.style.display="none"});
+document.getElementById("updB").addEventListener("click",updateApp);
+async function updateApp(){
+  updMsg.textContent="Sæki nýjustu útgáfu...";
+  const ok=await fetch(location.href,{cache:"reload"}).then(r=>r.ok).catch(()=>false);
+  if(!ok){updMsg.textContent="Næ ekki sambandi við server";return}
+  try{
+    await Promise.all(["sw.js","manifest.webmanifest","firebase-config.js"].map(u=>fetch(u,{cache:"reload"}).catch(()=>{})));
+    if("serviceWorker" in navigator)for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();
+    if(window.caches)for(const k of await caches.keys())await caches.delete(k);
+  }catch(e){}
+  location.reload();
+}
 const cv=document.getElementById("c"),g=cv.getContext("2d");
 const SC=3,W=360,H=480,COLS=10,BW=32,BH=13,OX=20,OY=56;
 const PAL=["#c8c8d8","#e8402a","#f0d020","#2a6af0","#e060c0","#30c850","#f08020"];
 let AC=null;
 function beep(f,d,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=t||"square";o.frequency.value=f;v.gain.value=.05;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 let hi=0;try{hi=+localStorage.getItem("ark_hi")||0}catch(e){}
-let bonusT=-1,capT=-1,chomp=[],pops=[],tick=0,fire=0,fx=[],hold=0,paused=false,S="title",lvl=1,score=0,lives=3,bricks=[],P=null,balls=[],caps=[],shots=[],wide=0,slow=0,gun=0,cd=0,keys={};
+let shrink=0,bonusT=-1,capT=-1,chomp=[],pops=[],tick=0,fire=0,fx=[],hold=0,paused=false,S="title",lvl=1,score=0,lives=3,bricks=[],P=null,balls=[],caps=[],shots=[],wide=0,slow=0,gun=0,cd=0,keys={};
 function build(l){bonusT=300+(Math.random()*600|0);capT=l%5==0?240+(Math.random()*600|0):-1;chomp=[];
   bricks=[];const k=(l-1)%6,rows=Math.min(10,7+(l/10|0)),yo=Math.min(60,(l/2|0));
   for(let r=0;r<rows;r++)for(let c=0;c<COLS;c++){
@@ -99,7 +122,7 @@ function build(l){bonusT=300+(Math.random()*600|0);capT=l%5==0?240+(Math.random(
       const b=bricks.find(b=>b.x==OX+c*BW&&b.y==OY+yo+r*BH);if(b&&!b.u){b.u=1;b.hp=99;n--}}}
 }
 function newBall(){balls=[{x:P.x,y:P.y-8,vx:0,vy:0,on:true}]}
-function start(){lvl=1;score=0;lives=3;pops=[];fire=0;fx=[];hold=0;wide=0;slow=0;gun=0;caps=[];shots=[];P={x:W/2,y:H-30,w:56,h:10,tx:W/2};build(1);newBall();S="serve"}
+function start(){lvl=1;score=0;lives=3;shrink=0;pops=[];fire=0;fx=[];hold=0;wide=0;slow=0;gun=0;caps=[];shots=[];P={x:W/2,y:H-30,w:56,h:10,tx:W/2};build(1);newBall();S="serve"}
 function launch(){
   if(paused){togglePause();return}
   if(homeOn){startGame();return}
@@ -111,7 +134,7 @@ function spd(){return(2.8+3.4*(1-Math.exp(-(Math.min(lvl,100)-1)/40)))*(slow>0?.
 function setX(cx){if(!P||paused)return;const r=cv.getBoundingClientRect();P.tx=Math.max(P.w/2,Math.min(W-P.w/2,(cx-r.left)/r.width*W))}
 cv.addEventListener("pointermove",e=>setX(e.clientX));
 cv.addEventListener("pointerdown",e=>{e.preventDefault();setX(e.clientX);launch()});
-addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;keys[e.key]=1;if(e.key=="p"||e.key=="P"||e.key=="Escape"){togglePause();e.preventDefault();return}if(e.key==" "||e.key=="Enter"){launch();e.preventDefault()}});
+addEventListener("keydown",e=>{if(e.target.tagName=="INPUT")return;if(setEl.style.display=="flex"){if(e.key=="Escape")setEl.style.display="none";return}keys[e.key]=1;if(e.key=="p"||e.key=="P"||e.key=="Escape"){togglePause();e.preventDefault();return}if(e.key==" "||e.key=="Enter"){launch();e.preventDefault()}});
 addEventListener("keyup",e=>{keys[e.key]=0});
 function togglePause(){if(S=="play"||S=="serve"||paused)paused=!paused;document.getElementById("pb").textContent=paused?"▶":"II"}
 document.getElementById("pb").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();togglePause()});
@@ -122,7 +145,7 @@ function hi_(){if(score>hi){hi=score;try{localStorage.setItem("ark_hi",hi)}catch
 function hit(b){
   if(b.u){beep(150,.04);return}
   if(--b.hp<=0){bricks.splice(bricks.indexOf(b),1);score+=50+lvl;for(let i=0;i<6;i++)fx.push({x:b.x+BW/2,y:b.y+BH/2,vx:(Math.random()-.5)*3,vy:-Math.random()*2.2,l:24,col:b.col});beep(660,.06);
-    if(Math.random()<Math.max(.1,.22-lvl*.0012)){const T="EESSLGGMMHHFF";caps.push({x:b.x+BW/2,y:b.y,t:T[Math.random()*T.length|0]})}}
+    if(Math.random()<Math.max(.1,.22-lvl*.0012)){const T="EESSLGGMMHHFF--";caps.push({x:b.x+BW/2,y:b.y,t:T[Math.random()*T.length|0]})}}
   else{score+=10;beep(300,.05)}
 }
 function over(B,b){return B.x+4>b.x&&B.x-4<b.x+BW-1&&B.y+4>b.y&&B.y-4<b.y+BH-1}
@@ -156,7 +179,7 @@ function step(){
   if(!P)return;
   const mv=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
   if(mv)P.tx=P.tx+mv*6;P.tx=Math.max(P.w/2,Math.min(W-P.w/2,P.tx));P.x+=(P.tx-P.x)*.4;P.x=Math.max(P.w/2,Math.min(W-P.w/2,P.x));
-  const bw=Math.max(30,56-lvl*.3),tw=wide>0?bw*1.5:bw;P.w+=(tw-P.w)*.2;if(wide>0)wide--;if(slow>0)slow--;if(hold>0)hold--;if(fire>0)fire--;
+  const bw=Math.max(30,56-lvl*.3),tw=wide>0?bw*1.5:shrink>0?Math.max(20,bw*.6):bw;P.w+=(tw-P.w)*.2;if(wide>0)wide--;if(slow>0)slow--;if(hold>0)hold--;if(fire>0)fire--;if(shrink>0)shrink--;
   if(S=="serve"){balls[0].x=P.x;balls[0].y=P.y-8;return}
   if(S!="play")return;
   if(gun>0){gun--;if(--cd<=0){cd=14;shots.push({x:P.x-P.w/2+4,y:P.y},{x:P.x+P.w/2-4,y:P.y});beep(1300,.04,"sawtooth")}}
@@ -166,11 +189,11 @@ function step(){
   shots=shots.filter(t=>!t.dead);
   for(const c of caps){c.vy=Math.min(1.9,(c.vy||.5)+.035);c.y+=c.vy;
     if(c.y>P.y-4&&c.y<P.y+P.h+8&&Math.abs(c.x-P.x)<P.w/2+12){c.dead=1;beep(880,.15,"triangle");score+=100;
-      if(c.t=="E")wide=900;else if(c.t=="S")slow=900;else if(c.t=="L")lives=Math.min(lives+1,6);else if(c.t=="G"){gun=900;cd=0}else if(c.t=="H"){hold=1200}else if(c.t=="F"){fire=900}else if(c.t=="?"){spawnChomp()}else multi()}
+      if(c.t=="E"){wide=900;shrink=0}else if(c.t=="S")slow=900;else if(c.t=="L")lives=Math.min(lives+1,6);else if(c.t=="G"){gun=900;cd=0}else if(c.t=="H"){hold=1200}else if(c.t=="F"){fire=900}else if(c.t=="-"){shrink=900;wide=0}else if(c.t=="?"){spawnChomp()}else multi()}
     else if(c.y>H)c.dead=1}
   caps=caps.filter(c=>!c.dead);
   balls=balls.filter(b=>b.y<=H+8);
-  if(!balls.length){lives--;beep(110,.4,"sawtooth");caps=[];shots=[];gun=0;hold=0;fire=0;chomp=[];
+  if(!balls.length){lives--;beep(110,.4,"sawtooth");caps=[];shots=[];gun=0;hold=0;fire=0;shrink=0;chomp=[];
     if(lives<=0){S="over";hi_()}else{newBall();S="serve"}}
   else if(!bricks.some(b=>!b.u)){lvl++;caps=[];shots=[];
     if(lvl>100){S="win";hi_()}else{build(lvl);newBall();S="serve";beep(990,.3,"triangle")}}
@@ -252,7 +275,7 @@ function drawPaddle(){
   g.restore();
   g.fillStyle="rgba(255,255,255,.75)";rr(g,x0+6,y+1,w-12,2.5,1.2);g.fill();if(hold>0){g.fillStyle="#20e0f0";rr(g,x0+4,y-3,w-8,2,1);g.fill()}
 }
-const CC={"?":"#ff3d9a",F:"#ff6a10",H:"#20b0c0",E:"#3070f0",S:"#f09020",L:"#30c850",G:"#e8402a",M:"#b050e0"};
+const CC={"-":"#6a6a8e","?":"#ff3d9a",F:"#ff6a10",H:"#20b0c0",E:"#3070f0",S:"#f09020",L:"#30c850",G:"#e8402a",M:"#b050e0"};
 function draw(){g.setTransform(SC,0,0,SC,0,0);tick++;
   g.fillStyle="#05051c";g.fillRect(0,0,W,H);
   for(let i=0;i<40;i++){g.fillStyle="#1a1a50";g.fillRect((i*97)%W,(i*53)%H,1,1)}
