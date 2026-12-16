@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Múrbrot Retro</title>
-<meta name="claude:search" content="Retro múrsteinaleikur (brick breaker) með forsíðu og topp 10 stigatöflu, 100 borðum sem þyngjast og power-up hylkjum: stækkun, leysir, fjölbolti, Hold og eldbolti. Spilast með mús, snertingu eða örvatökkum, glansandi pixla-arcade útlit. Hægt að setja upp sem app. Merki leiksins er glansandi neongrænt AMJ-hylki með bláum stöfum. Rauðeygður trjáfroskur hoppar yfir í hverju borði og étur eina röð af kubbum; á borði 5, 10, 15 og svo framvegis birtist ?-hylki sem kallar á stærri og hægari frosk sem étur þrjár raðir. Froskarnir gleypa boltann ef hann snertir þá.">
+<meta name="claude:search" content="Retro múrsteinaleikur (brick breaker) með forsíðu og topp 10 stigatöflu, 100 borðum sem þyngjast og power-up hylkjum: stækkun, leysir, fjölbolti, Hold og eldbolti. Spilast með mús, snertingu eða örvatökkum, glansandi pixla-arcade útlit. Hægt að setja upp sem app. Merki leiksins er glansandi neongrænt AMJ-hylki með bláum stöfum. Rauðeygður trjáfroskur hoppar yfir í hverju borði og étur eina röð af kubbum; á borði 5, 10, 15 og svo framvegis birtist ?-hylki sem kallar á stærri og hægari frosk sem étur þrjár raðir. Froskarnir gleypa boltann, nema hann sé eldbolti: þá brennur froskurinn og gefur 5000 stig (25000 fyrir stóra froskinn).">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#07061a"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -82,7 +82,7 @@ const PAL=["#c8c8d8","#e8402a","#f0d020","#2a6af0","#e060c0","#30c850","#f08020"
 let AC=null;
 function beep(f,d,t){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=t||"square";o.frequency.value=f;v.gain.value=.05;o.connect(v);v.connect(AC.destination);o.start();v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 let hi=0;try{hi=+localStorage.getItem("ark_hi")||0}catch(e){}
-let bonusT=-1,capT=-1,chomp=[],tick=0,fire=0,fx=[],hold=0,paused=false,S="title",lvl=1,score=0,lives=3,bricks=[],P=null,balls=[],caps=[],shots=[],wide=0,slow=0,gun=0,cd=0,keys={};
+let bonusT=-1,capT=-1,chomp=[],pops=[],tick=0,fire=0,fx=[],hold=0,paused=false,S="title",lvl=1,score=0,lives=3,bricks=[],P=null,balls=[],caps=[],shots=[],wide=0,slow=0,gun=0,cd=0,keys={};
 function build(l){bonusT=300+(Math.random()*600|0);capT=l%5==0?240+(Math.random()*600|0):-1;chomp=[];
   bricks=[];const k=(l-1)%6,rows=Math.min(10,7+(l/10|0)),yo=Math.min(60,(l/2|0));
   for(let r=0;r<rows;r++)for(let c=0;c<COLS;c++){
@@ -99,7 +99,7 @@ function build(l){bonusT=300+(Math.random()*600|0);capT=l%5==0?240+(Math.random(
       const b=bricks.find(b=>b.x==OX+c*BW&&b.y==OY+yo+r*BH);if(b&&!b.u){b.u=1;b.hp=99;n--}}}
 }
 function newBall(){balls=[{x:P.x,y:P.y-8,vx:0,vy:0,on:true}]}
-function start(){lvl=1;score=0;lives=3;fire=0;fx=[];hold=0;wide=0;slow=0;gun=0;caps=[];shots=[];P={x:W/2,y:H-30,w:56,h:10,tx:W/2};build(1);newBall();S="serve"}
+function start(){lvl=1;score=0;lives=3;pops=[];fire=0;fx=[];hold=0;wide=0;slow=0;gun=0;caps=[];shots=[];P={x:W/2,y:H-30,w:56,h:10,tx:W/2};build(1);newBall();S="serve"}
 function launch(){
   if(paused){togglePause();return}
   if(homeOn){startGame();return}
@@ -152,7 +152,7 @@ function multi(){
 }
 function step(){
   if(paused)return;
-  fx.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--});fx=fx.filter(p=>p.l>0);
+  fx.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--});fx=fx.filter(p=>p.l>0);pops.forEach(p=>{p.y-=.6;p.l--});pops=pops.filter(p=>p.l>0);
   if(!P)return;
   const mv=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);
   if(mv)P.tx=P.tx+mv*6;P.tx=Math.max(P.w/2,Math.min(W-P.w/2,P.tx));P.x+=(P.tx-P.x)*.4;P.x=Math.max(P.w/2,Math.min(W-P.w/2,P.x));
@@ -193,7 +193,10 @@ function chompStep(){
     for(const b of bricks.slice())if(b.x+BW>c.x-R&&b.x<c.x+R&&b.y+BH>c.y0-eh&&b.y<c.y0+eh){
       bricks.splice(bricks.indexOf(b),1);score+=30;beep(520,.04,"triangle");
       for(let i=0;i<6;i++)fx.push({x:b.x+BW/2,y:b.y+BH/2,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,l:24,col:b.col})}
-    balls=balls.filter(B=>{if(Math.hypot(B.x-c.x,B.y-(c.y0+c.hy))<R+3){beep(120,.25,"sawtooth");for(let i=0;i<10;i++)fx.push({x:B.x,y:B.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,l:20,col:"#fff"});return false}return true});
+    balls=balls.filter(B=>{if(c.gone)return true;if(Math.hypot(B.x-c.x,B.y-(c.y0+c.hy))<R+3){
+      if(fire>0){const v=c.n==3?25000:5000;score+=v;pops.push({x:c.x,y:c.y0+c.hy-R-4,v:v,l:70});beep(880,.3,"triangle");
+        for(let i=0;i<24;i++)fx.push({x:c.x,y:c.y0+c.hy,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,l:30,col:Math.random()<.5?"#ff7a18":"#ffd23a"});c.gone=1;return true}
+      beep(120,.25,"sawtooth");for(let i=0;i<10;i++)fx.push({x:B.x,y:B.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,l:20,col:"#fff"});return false}return true});
     if((c.d>0&&c.x>W+R+4)||(c.d<0&&c.x<-R-4))c.gone=1;
   }
   chomp=chomp.filter(c=>!c.gone);
@@ -257,7 +260,7 @@ function draw(){g.setTransform(SC,0,0,SC,0,0);tick++;
   txt("HI",W/2,14,8,"#f05050");txt(String(HI()).padStart(6,"0"),W/2,28,8,"#fff");
   txt("BORÐ "+lvl,W-10,14,8,"#50d0f0","right");txt("♥".repeat(Math.max(lives,0)),W-10,28,8,"#f05050","right");
   if(!P){txt("MÚRBROT",W/2,170,26,"#f0d020");txt("RETRO",W/2,205,14,"#e060c0");txt("Smelltu eða ýttu á bil",W/2,300,9);txt("Mús / snerting / ← →",W/2,325,8,"#50d0f0");if(lb.length)drawBoard(350,5,14);else txt("Hæsta: "+HI(),W/2,380,8,"#fff");return}
-  for(const b of bricks)g.drawImage(spr(b),b.x,b.y,BW,BH);for(const p of fx){g.globalAlpha=p.l/24;g.fillStyle=p.col;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;chomp.forEach(drawChomp);
+  for(const b of bricks)g.drawImage(spr(b),b.x,b.y,BW,BH);for(const p of fx){g.globalAlpha=p.l/24;g.fillStyle=p.col;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;chomp.forEach(drawChomp);pops.forEach(p=>{g.globalAlpha=Math.min(1,p.l/20);txt("+"+p.v,Math.max(40,Math.min(W-40,p.x)),p.y,p.v>=25000?12:9,"#ffd23a");g.globalAlpha=1});
   for(const c of caps){const x=c.x-12,y=c.y-6+Math.sin(tick*.12+c.x)*.5;g.save();g.shadowColor=CC[c.t];g.shadowBlur=10*SC;g.drawImage(cspr(c.t),x,y,24,12);g.restore();
     g.save();rr(g,x+.5,y+.5,23,11,5.5);g.clip();g.fillStyle="rgba(255,255,255,.4)";const sx=x-10+((tick*.9+c.x*2)%44);g.beginPath();g.moveTo(sx+4,y);g.lineTo(sx+9,y);g.lineTo(sx+2,y+12);g.lineTo(sx-3,y+12);g.fill();g.restore()}
   g.fillStyle="#ff6040";for(const t of shots)g.fillRect(t.x-1,t.y-6,2,8);
